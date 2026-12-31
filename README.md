@@ -4,17 +4,17 @@
 bogons · MOAS · RPKI/ROA validation · AS-path &amp; communities · hijack scoring</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000" alt="Category ONet"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
-  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps stdlib only"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OBGP/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OBGP/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -58,8 +58,10 @@ is OBGP.
 - **RPKI / ROA** validation against a supplied ROA file
 - **AS-path** and prefix statistics, community analysis
 - **Per-route hijack risk score** and an overall grade
-- Reports: TXT / JSON / Markdown / CSV / SARIF; interactive menu + CLI
+- Reports: TXT / JSON / Markdown / CSV / SARIF / HTML; interactive menu + CLI
 - Sample table + ROA generator (`--demo`); `--analyze/--rpki/--hijack` exit `3` on HIGH/CRITICAL
+- **Comparison** with an earlier report: new and withdrawn routes, new and resolved findings
+- **HTML** report
 
 ---
 
@@ -73,7 +75,7 @@ is OBGP.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OBGP` from the
-[v1.0 release](https://github.com/owlsecx/OBGP/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OBGP/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OBGP
@@ -99,6 +101,9 @@ OBGP --demo sample                         # write sample table + sample.roa
 OBGP --file table.txt --analyze --json
 OBGP --file table.txt --roa roas.txt --rpki
 OBGP --file table.txt --hijack --save report.sarif
+
+OBGP --file monday.txt --analyze --save monday.json
+OBGP --file today.txt --analyze --baseline monday.json
 ```
 
 ---
@@ -111,11 +116,13 @@ A single Go module (`package main`), standard library only:
 analysis.go
 app.go
 banner.go
+compare.go
 cli.go
 config.go
 doc.go
 format.go
 help.go
+html.go
 input.go
 main.go
 model.go

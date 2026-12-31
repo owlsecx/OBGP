@@ -115,6 +115,9 @@ func cliFail(msg string) int {
 	return 2
 }
 
+// baselineFile is the earlier report of --baseline.
+var baselineFile string
+
 // cliFinish prints a report (text or JSON), logs it and optionally saves it.
 func cliFinish(r *Report, err error, jsonOut bool, saveFile string) int {
 	restoreTerminal()
@@ -128,6 +131,21 @@ func cliFinish(r *Report, err error, jsonOut bool, saveFile string) int {
 	}
 	if r == nil {
 		return 0
+	}
+	compared := false
+	if baselineFile != "" {
+		old, err := readReport(baselineFile)
+		if err == nil {
+			var d *Report
+			if d, err = compareReports(old, r); err == nil {
+				r.Findings, compared = d.Findings, true // the exit code looks at the new ones
+				r = d
+			}
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, color("[✘] ", cRed+cBold)+err.Error())
+			return 1
+		}
 	}
 	if jsonOut {
 		fmt.Println(r.JSON())
@@ -153,6 +171,9 @@ func cliFinish(r *Report, err error, jsonOut bool, saveFile string) int {
 	}
 	if r.exitCode != 0 {
 		return r.exitCode
+	}
+	if compared && hasStrong(r) {
+		return 3
 	}
 	return 0
 }

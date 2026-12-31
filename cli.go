@@ -31,7 +31,9 @@ func cliUsage() {
 	u.F("--roa PATH", "ROA file for RPKI validation")
 	u.H("Output")
 	u.F("--json", "Print the report as JSON")
-	u.F("--save FILE", "Save as .txt .json .md .csv .sarif")
+	u.F("--save FILE", "Save as .txt .json .md .csv .sarif .html")
+	u.F("--baseline FILE", "Show what changed since an earlier JSON report")
+	u.F("--compare A,B", "Compare two JSON reports")
 	u.F("--no-color", "Disable ANSI colours")
 	u.F("--version", "Show version")
 	u.P("")
@@ -55,6 +57,8 @@ func cliMain(args []string) int {
 	fs.BoolVar(&stats, "stats", false, "")
 	fs.BoolVar(&jsonOut, "json", false, "")
 	fs.StringVar(&saveFile, "save", "", "")
+	fs.StringVar(&baselineFile, "baseline", "", "")
+	compare := fs.String("compare", "", "")
 	fs.BoolVar(&noCol, "no-color", false, "")
 	fs.BoolVar(&ver, "version", false, "")
 	fs.BoolVar(&help, "help", false, "")
@@ -77,6 +81,14 @@ func cliMain(args []string) int {
 	if ver {
 		fmt.Println(appName, appVersion)
 		return 0
+	}
+	if *compare != "" {
+		r, err := compareFiles(*compare)
+		code := cliFinish(r, err, jsonOut, saveFile)
+		if code == 0 && hasStrong(r) {
+			return 3
+		}
+		return code
 	}
 	if demo != "" {
 		rd, ro := demoFiles()

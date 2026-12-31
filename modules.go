@@ -102,7 +102,7 @@ func moduleRPKI(ctx context.Context) {
 	r := newReport("RPKI Validation", src)
 	var rows [][]string
 	valid, invalid, unknown := 0, 0, 0
-	for i, rt := range routes {
+	for _, rt := range routes {
 		res := validateRPKI(rt, roas)
 		switch res {
 		case rpkiValid:
@@ -112,10 +112,8 @@ func moduleRPKI(ctx context.Context) {
 		default:
 			unknown++
 		}
-		if i < CFG.Rows {
-			clr := map[string]string{rpkiValid: cGreen, rpkiInvalid: cRed + cBold, rpkiUnknown: cDim}[res]
-			rows = append(rows, []string{rt.Prefix, asLabel(rt.OriginAS), color(strings.ToUpper(res), clr)})
-		}
+		clr := map[string]string{rpkiValid: cGreen, rpkiInvalid: cRed + cBold, rpkiUnknown: cDim}[res]
+		rows = append(rows, []string{rt.Prefix, asLabel(rt.OriginAS), color(strings.ToUpper(res), clr)})
 	}
 	r.AddRaw("Valid", strconv.Itoa(valid), float64(valid), "", false)
 	r.AddRaw("Invalid", strconv.Itoa(invalid), float64(invalid), "", invalid > 0)
@@ -216,6 +214,7 @@ func init() {
 		{"5", cCyan, "Path & Prefix Stats", "AS appearances, path length, v4/v6", moduleStats},
 		{"6", cMagenta, "Reference", "ASNs, communities, RPKI outcomes", moduleReference},
 		{"7", cMagenta, "Generate Demo", "Sample table + ROAs with anomalies", moduleDemo},
+		{"C", cMagenta, "Compare Reports", "What changed between two JSON reports", moduleCompare},
 		{"S", cYellow, "Settings", "Default ROA file, rows", moduleSettings},
 		{"H", cYellow, "History", "View & search past analyses", showHistory},
 		{"?", cBlue, "Help", "Usage guide", showHelp},

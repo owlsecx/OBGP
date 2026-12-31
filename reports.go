@@ -24,10 +24,7 @@ func tableReport(routes []route, roas []roa, src string) *Report {
 		r.Add("ROAs loaded", strconv.Itoa(len(roas)))
 	}
 	var rows [][]string
-	for i, rt := range routes {
-		if i >= CFG.Rows {
-			break
-		}
+	for _, rt := range routes {
 		rpki := "-"
 		if len(roas) > 0 {
 			rpki = map[string]string{rpkiValid: color("valid", cGreen), rpkiInvalid: color("INVALID", cRed+cBold), rpkiUnknown: color("unknown", cDim)}[validateRPKI(rt, roas)]
@@ -81,12 +78,9 @@ func hijackReport(routes []route, roas []roa, src string) *Report {
 	sort.SliceStable(list, func(i, j int) bool { return list[i].score > list[j].score })
 	var rows [][]string
 	flagged := 0
-	for i, s := range list {
+	for _, s := range list {
 		if s.score >= 40 {
 			flagged++
-		}
-		if i >= CFG.Rows {
-			continue
 		}
 		clr := cGreen
 		if s.score >= 60 {
@@ -108,6 +102,9 @@ func hijackReport(routes []route, roas []roa, src string) *Report {
 	}
 	r.AddHL("Routes scored", strconv.Itoa(len(list)))
 	r.AddRaw("High risk (≥40)", strconv.Itoa(flagged), float64(flagged), "", flagged > 0)
+	if flagged > 0 {
+		r.exitCode = 3 // as the help says
+	}
 	r.SetTable([]string{"Prefix", "Origin", "Score", "Reasons"}, rows)
 	r.Note("Score combines bogon, RPKI-invalid, private-AS, path loops and over-specific prefixes. It is a triage aid, not proof.")
 	return r
